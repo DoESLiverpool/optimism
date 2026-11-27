@@ -5,42 +5,50 @@
     <script src="https://unpkg.com/axios/dist/axios.min.js"></script>
     <script src='/scripts/main.js'></script>
     <script>
-      // Keep tabs on the slot that's been chosen
-      var chosenSlot = undefined;
-
       document.addEventListener('DOMContentLoaded', function() {
-        var calendarEl = document.getElementById('calendar');
-        var calendar = new FullCalendar.Calendar(calendarEl, {
-          initialView: 'timeGridWeek',
-          eventClick: function(info) {
-            console.log('Event: ' + info.event.title);
-            console.log('Coordinates: ' + info.jsEvent.pageX + ',' + info.jsEvent.pageY);
-            console.log('View: ' + info.view.type);
-            console.log(info);
+        const calendarEl = document.getElementById('calendar');
+        const form = document.getElementById('enter-details-form');
+        const start = form.elements.start;
+        const finish = form.elements.finish;
+        const submit = form.elements.submit;
+        const selectedClass = 'chosen-booking';
+        let selectedStart;
 
-            if ((info.el.classList.contains('fc-event-past') == false) &&
-                (info.el.classList.contains('unavailable') == false)) {
-              // It's a slot we can select
-              // FIXME We'll need to allow multiple slots for room bookings...
-              // FIXME What happens if we choose a slot, then move forwards a week and come back?
-              // Unselect any existing slot
-              if (chosenSlot) {
-                chosenSlot.el.classList.remove('chosen-booking');
-              }
-              // Select the new slot
-              chosenSlot = info;
-              chosenSlot.el.classList.add('chosen-booking');
-              // Store the info in the form to move to the next step
-              $('input[name=start]')[0].value = chosenSlot.event.startStr;
-              $('input[name=finish]')[0].value = chosenSlot.event.endStr;
-              $('input[name=submit]')[0].disabled = false;
-            } else {
-              if (info.el.classList.contains('unavailable')) {
-                console.log("Tried to select a slot that's booked!");
-              } else {
-                console.log("Tried to select a slot in the past!");
-              }
+        // Match the site's Bootstrap md breakpoint.
+        const phone = window.matchMedia('(max-width: 767.98px)');
+        const viewForScreen = () => phone.matches ? 'timeGridDay' : 'timeGridWeek';
+
+        function setSelectedSlot(event) {
+          calendarEl.querySelector(`.${selectedClass}`)?.classList.remove(selectedClass);
+          selectedStart = event?.start;
+          start.value = event?.startStr || '';
+          finish.value = event?.endStr || '';
+          submit.disabled = !event;
+        }
+
+        const calendar = new FullCalendar.Calendar(calendarEl, {
+          initialView: viewForScreen(),
+          allDaySlot: false,
+          nowIndicator: true,
+          height: 'clamp(20rem, 60vh, 40rem)',
+          scrollTime: '09:00:00',
+          datesSet: function(range) {
+            // Don't submit a slot the user can no longer see.
+            if (selectedStart && (selectedStart < range.start || selectedStart >= range.end)) {
+              setSelectedSlot();
             }
+          },
+          eventClassNames: function({ event }) {
+            return start.value === event.startStr && finish.value === event.endStr ? [selectedClass] : [];
+          },
+          eventClick: function({ el, event }) {
+            if (el.classList.contains('fc-event-past') || el.classList.contains('unavailable')) {
+              return;
+            }
+
+            // FIXME Allow multiple slots for room bookings.
+            setSelectedSlot(event);
+            el.classList.add(selectedClass);
           },
           events:  function(info, successCallback, failureCallback) {
               axios.get("{{apiUrl}}/calendar/"+info.startStr.substr(0,info.startStr.indexOf("T"))+"/"+info.endStr.substr(0,info.endStr.indexOf("T"))+"/{{resource.id}}")
@@ -65,6 +73,9 @@
           }
         });
         calendar.render();
+        phone.addEventListener('change', function() {
+          calendar.changeView(viewForScreen(), selectedStart || calendar.getDate());
+        });
       });
 
     </script>
