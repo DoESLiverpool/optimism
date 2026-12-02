@@ -88,6 +88,26 @@ To run any database migrations, once things are running then run: `docker compos
 
 Any time things are pushed to the `master` branch, the [live site will automatically deploy the new version](https://github.com/DoESLiverpool/optimism/issues/48).
 
+### Deploying from Github Actions
+
+You'll need these secrets defined for the automated deployment with Github actions:
+
+ * `ADMIN_PASSWORD` - password for the admin login
+ * `ADMIN_USERNAME` - username for the admin login
+ * `API_BASE_URL` - Base of the URL clients elsewhere on the Internet should use to contact the API server.  Includes the `https://` and any path fragment—e.g. `/api`—but *not* the trailing `/`
+ * `EMAIL_ORG_FROM_ADDR` - Email address that emails about bookings should be from
+ * `EMAIL_ORG_NOTIFY_ADDR` - Email address to CC in emails about bookings
+ * `EMAIL_PASS` - Username for the email server in `SMTP_HOST`
+ * `EMAIL_USER` - Password for the email server in `SMTP_HOST`
+ * `REMOTE_HOST_PROD` - Server name for production server, used by `ssh` during deployment
+ * `REMOTE_USER_PROD` - Username for production server, used by `ssh` during deployment
+ * `SMTP_HOST` - Email server to use to send emails
+ * `SMTP_PORT` - Port for the email server used to send emails
+ * `SMTP_SECURE` - `true`/`false` for whether to use a secure connection to `SMTP_HOST`
+ * `SSH_PRIVATE_KEY_PROD` - ssh key for `REMOTE_USER_PROD`
+ * `WEBSITE_BASE_URL` - Base of the URL clients elsehwere on the Internet should use to contact the web server.  Includes the `https://` and any path fragment (but it's unlikely one will be in use) but *not* the trailing `/`
+
+
 ## Also see
 
 [Testing](./documentation/testing)
