@@ -13,6 +13,6 @@ Unit tests are TODO.
 
 ## Website tests
 
-TODO
+Run `npm run test-website` for the admin login and bookings integration tests. They use a local stub of the API.
 
-Still to be finalised but Cypress may be our choice of front-end testing framework. Tests can be run manually or as part of CI/CD.
+With the website and API running against local test data, run `npx cypress run`. To include the signed-in admin calendar test, set `CYPRESS_ADMIN_USERNAME` and `CYPRESS_ADMIN_PASSWORD` to the website's local test credentials.

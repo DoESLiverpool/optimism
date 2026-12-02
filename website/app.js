@@ -14,28 +14,14 @@ const staticFilesRootDirectory = path.join(__dirname, 'static');
 nunjucks.configure(templatesFolder, {
   autoescape: true,
   express: app,
-  watch: true
+  watch: require.main === module
 });
 
-const auth = function (req, res, next) {
-  const path = req.path;
-  const requiresAuth = '/admin';
-  const login = '/admin/login';
-  const logout = '/admin/logout';
+const requireAdmin = (req, res, next) => {
+  if (req.session?.isAdmin) return next();
 
-  if (path === login || path === logout) {
-    return next();
-  }
-
-  if (req.session && req.session.isAdmin) {
-    return next();
-  }
-
-  if (path.startsWith(requiresAuth)) {
-    return res.redirect(`/admin/login?redirect=${path}`);
-  }
-
-  return next();
+  const query = new URLSearchParams({ redirect: req.originalUrl });
+  res.redirect(`/admin/login?${query}`);
 };
 
 app.use(express.static(staticFilesRootDirectory));
@@ -46,7 +32,6 @@ app.use(session({
   resave: true,
   saveUninitialized: true
 }));
-app.use(auth);
 app.use(require('./routes/home'));
 app.use(require('./routes/select-a-resource'));
 app.use(require('./routes/select-a-time'));
@@ -55,10 +40,15 @@ app.use(require('./routes/confirmation'));
 app.use(require('./routes/cancel-booking'));
 app.use('/admin', require('./routes/admin/login'));
 app.use('/admin', require('./routes/admin/logout'));
+app.use('/admin', requireAdmin);
 app.use('/admin', require('./routes/admin/home'));
 app.use('/admin', require('./routes/admin/bookings'));
 app.use('/admin', require('./routes/admin/resources'));
 app.use('/admin', require('./routes/admin/resourceTypes'));
 app.use('/admin', require('./routes/admin/slots'));
 
-app.listen(port, () => console.log(`Optimism website listening on port ${port}`));
+module.exports = app;
+
+if (require.main === module) {
+  app.listen(port, () => console.log(`Optimism website listening on port ${port}`));
+}

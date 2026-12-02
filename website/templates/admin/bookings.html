@@ -1,5 +1,29 @@
 {% extends "admin/admin-base.html" %}
 
+{% block header %}
+{{ super() }}
+<link rel="stylesheet" href="/css/main.css">
+<script defer src="/scripts/main.js"></script>
+<script defer src="/scripts/admin-booking-calendar.js"></script>
+{% endblock %}
+
 {% block adminContent %}
-<p>This is admin bookings.</p>
+<h1>Booking calendar</h1>
+<div class="d-sm-flex align-items-sm-end mb-3">
+    <div class="form-group mb-2 mb-sm-0 mr-sm-3">
+        <label for="booking-resource">Resource</label>
+        <select class="form-control" id="booking-resource">
+            <option value="">All resources</option>
+            {% for resource in resources %}
+            <option value="{{ resource.id }}">{{ resource.name }}</option>
+            {% endfor %}
+        </select>
+    </div>
+    <div class="form-check mb-sm-2">
+        <input class="form-check-input" type="checkbox" id="show-cancelled">
+        <label class="form-check-label" for="show-cancelled">Show cancelled</label>
+    </div>
+</div>
+<p id="booking-calendar-status" role="status"></p>
+<div id="calendar"></div>
 {% endblock %}
