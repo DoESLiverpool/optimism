@@ -32,7 +32,3 @@ jobs:
             docker compose down
             docker compose up -d
             docker compose exec api npx knex migrate:latest --env production
-            #rm email_user
-            #rm email_pass
-            #rm admin_user
-            #rm admin_pass

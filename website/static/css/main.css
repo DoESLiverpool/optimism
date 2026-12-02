@@ -1432,6 +1432,11 @@ A VERTICAL event
 
 /* Optimism-specific customisations */
 
+#calendar .fc-header-toolbar {
+  flex-wrap: wrap;
+  gap: .5rem 1rem;
+}
+
 /* Styling for a booking slot when it's selected */
 .chosen-booking {
   background-color: #87d836;
