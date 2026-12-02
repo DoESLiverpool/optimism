@@ -34,6 +34,8 @@ app.use('/api/bookings', bookingRoutes);
 app.use('/api/calendar', calendarRoutes);
 app.use('/api/slots', slotRoutes);
 
-app.listen(port, () => console.log(`Optimism api listening on port ${port}.`));
+if (require.main === module) {
+  app.listen(port, () => console.log(`Optimism api listening on port ${port}.`));
+}
 
 module.exports = app;
