@@ -69,6 +69,19 @@ describe('Admin booking calendar', () => {
     cy.get(`${dayHeadings}[data-date="${nextDay}"]`).should('be.visible');
   });
 
+  testWithAdmin('can sign out from the admin menu on a phone', () => {
+    cy.viewport(375, 667);
+    signIn();
+
+    cy.contains('nav a', 'Sign out').should('not.be.visible');
+    cy.get('nav button[aria-controls="admin-navbar"]').should('be.visible').click();
+    cy.contains('nav a', 'Sign out').should('be.visible').click();
+    cy.location('pathname').should('eq', '/admin/login');
+
+    cy.visit(calendarPath);
+    cy.location('pathname').should('eq', '/admin/login');
+  });
+
   testWithAdmin('clears old events after a failed filter change and recovers on retry', () => {
     cy.viewport(375, 667);
     cy.clock(new Date(`${firstDay}T08:00:00`).getTime(), ['Date']);
