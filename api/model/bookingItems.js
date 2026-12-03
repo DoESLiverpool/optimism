@@ -69,6 +69,36 @@ class BookingItems extends ModelItemsBase {
   }
 
   /**
+   * Lists calendar fields for bookings that overlap the requested time range.
+   * @param {string} start - Inclusive start as an ISO timestamp.
+   * @param {string} end - Exclusive end as an ISO timestamp.
+   * @param {object} filters - Optional resourceId and includeCancelled filters.
+   * @returns {Promise} The matching calendar records.
+   */
+  getCalendarBookings (start, end, { resourceId, includeCancelled }) {
+    const query = this.knex('bookings')
+      .leftJoin('resources', 'resources.id', 'bookings.resource_id')
+      .select(
+        'bookings.id', 'bookings.starts', 'bookings.ends', 'bookings.cancelled',
+        'bookings.name as guestName', 'resources.name as resourceName'
+      )
+      .orderBy('bookings.id');
+
+    if (['better-sqlite3', 'sqlite3'].includes(this.knex.client.config.client)) {
+      // SQLite also stores date-only strings and timestamps with offsets as text.
+      query.whereRaw('julianday(??) < julianday(?)', ['bookings.starts', end])
+        .whereRaw('julianday(??) > julianday(?)', ['bookings.ends', start]);
+    } else {
+      query.where('bookings.starts', '<', end).where('bookings.ends', '>', start);
+    }
+
+    if (resourceId !== undefined) query.where('bookings.resource_id', resourceId);
+    if (!includeCancelled) query.where('bookings.cancelled', false);
+
+    return query;
+  }
+
+  /**
    * Gets a booking by its token.
    * @param {string} token - The booking token.
    * @param {Function} trx - Optional knex function to be supplied when using a transaction.

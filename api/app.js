@@ -36,6 +36,13 @@ app.use('/api/slots', slotRoutes);
 
 if (require.main === module) {
   app.listen(port, () => console.log(`Optimism api listening on port ${port}.`));
+
+  // Do not publish this port through the public API reverse proxy.
+  const calendarHost = process.env.OPTIMISM_BOOKING_CALENDAR_HOST || '127.0.0.1';
+  const calendarPort = Number(process.env.OPTIMISM_BOOKING_CALENDAR_PORT || 3002);
+  require('./booking-calendar-app').listen(calendarPort, calendarHost, () => {
+    console.log(`Optimism booking calendar API listening on ${calendarHost}:${calendarPort}.`);
+  });
 }
 
 module.exports = app;

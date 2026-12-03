@@ -27,6 +27,7 @@ const stop = (server) => new Promise((resolve) => {
 const run = async () => {
   const directory = await mkdtemp(join(tmpdir(), 'optimism-booking-test-'));
   const api = createServer();
+  const calendarApi = createServer();
   const website = createServer();
   let db;
 
@@ -42,9 +43,12 @@ const run = async () => {
     await db.seed.run();
 
     api.on('request', require('../api/app'));
+    calendarApi.on('request', require('../api/booking-calendar-app'));
     const apiOrigin = await start(api);
+    const calendarOrigin = await start(calendarApi);
     const baseUrl = await start(website);
     process.env.OPTIMISM_API_URL = `${apiOrigin}/api`;
+    process.env.OPTIMISM_BOOKING_CALENDAR_API_URL = `${calendarOrigin}/calendar/bookings`;
     process.env.OPTIMISM_API_CLIENT_SIDE_URL = process.env.OPTIMISM_API_URL;
     process.env.OPTIMISM_WEBSITE_BASE_URL = baseUrl;
 
@@ -62,7 +66,7 @@ const run = async () => {
     if (!result.totalPassed || result.totalFailed) process.exitCode = 1;
   } finally {
     try {
-      await Promise.all([stop(api), stop(website)]);
+      await Promise.all([stop(api), stop(calendarApi), stop(website)]);
       await db?.destroy();
     } finally {
       await rm(directory, { recursive: true, force: true });
