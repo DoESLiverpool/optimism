@@ -70,7 +70,9 @@ The `concurrently` command is used to start more than one command concurrently. 
 
 ## Project structure
 
-The `website` and `api` folders contain code for the frontend website and the backend api site. Ports are hard-coded at the moment, with website starting at port 3000 and api starting on 3001.
+The `website` and `api` folders contain the frontend and backend. By default the website listens on port 3000 and the public API on 3001.
+
+The admin website queries bookings through a separate API listener on `127.0.0.1:3002`. Docker Compose lets the website reach this listener over the container network without publishing the port. Do not expose it through a reverse proxy. To use a different port, set `OPTIMISM_BOOKING_CALENDAR_PORT` on the API and `OPTIMISM_BOOKING_CALENDAR_API_URL` on the website. If the private port is unavailable, public booking still starts and the admin calendar reports an error.
 
 The `bootstrap` folder contains the site scss file (optimism.scss) and a subfolder (scss) containing scss for bootstrap 4.5.1.
 

@@ -1,15 +1,16 @@
-name: Run the tests whenever there's a new checkin to develop
+name: Run tests
 
 on:
   push:
     branches: [ develop ]
-
-  # Allow it to be run manually from the Github Actions tab
+  pull_request:
+    branches: [ develop ]
   workflow_dispatch:
 
-jobs:
-  # We should add a job to run the tests first...
+permissions:
+  contents: read
 
+jobs:
   test:
     name: Run the API tests
     runs-on: ubuntu-latest
@@ -21,3 +22,25 @@ jobs:
         run: docker build --build-arg=NODE_ENVIRONMENT=testing --build-arg=TEST_FOLDER=test -t test-api ./api
       - name: Run the tests
         run: docker run --rm=true -t test-api /home/node/app/node_modules/mocha/bin/mocha --recursive --exit --timeout 3500
+
+  website:
+    name: Run website integration and admin browser tests
+    runs-on: ubuntu-24.04
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install browser dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libgtk-3-0t64 libgbm-dev libnotify-dev libnss3 libxss1 libasound2t64 libxtst6 xauth xvfb
+      - name: Install workspace dependencies
+        run: npm install
+      - name: Run the website integration tests
+        run: npm run test-website
+      - name: Run the signed-in admin calendar spec
+        run: npm run test-admin-browser

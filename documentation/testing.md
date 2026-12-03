@@ -13,6 +13,12 @@ Unit tests are TODO.
 
 ## Website tests
 
-TODO
+Run `npm run test-website` for the admin login and bookings integration tests. They use a local stub of the API.
 
-Still to be finalised but Cypress may be our choice of front-end testing framework. Tests can be run manually or as part of CI/CD.
+Run `npm run test-admin-browser` for the signed-in admin calendar spec. It starts its own servers with test credentials and a disposable database. GitHub Actions runs both suites for pull requests targeting `develop` and pushes to `develop`.
+
+With the website and API running against local test data, run `npx cypress run`. To include the signed-in admin calendar test, set `CYPRESS_ADMIN_USERNAME` and `CYPRESS_ADMIN_PASSWORD` to the website's local test credentials.
+
+## Full-stack booking test
+
+Run `npm run test-full-stack` to make a booking in the browser, verify it in the admin calendar, and cancel it. The command starts its own website and API on loopback ports, uses a temporary SQLite database, and sends no email. It cleans up the servers and database after the run. No preview server or admin secrets are needed.

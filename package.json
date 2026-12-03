@@ -10,6 +10,9 @@
   "scripts": {
     "test-api": "cross-env NODE_ENV=testing mocha api --recursive --exit --timeout 3500 --require mocha-suppress-logs",
     "test-just-api": "cross-env NODE_ENV=testing mocha api --exit --timeout 3500 --require mocha-suppress-logs",
+    "test-website": "mocha website/test --recursive",
+    "test-admin-browser": "node cypress/run-full-stack.js --admin-calendar",
+    "test-full-stack": "node cypress/run-full-stack.js",
     "website": "nodemon --watch website website/app.js",
     "api": "nodemon --watch api api/app.js",
     "both": "concurrently -n \"website,api\" \"npm run website\" \"npm run api\"",

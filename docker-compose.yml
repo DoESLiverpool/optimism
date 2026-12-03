@@ -19,6 +19,9 @@ services:
         OPTIMISM_SMTP_PORT: "587"
         OPTIMISM_SMTP_SECURE: "false"
     container_name: optimism_api
+    environment:
+      # Reachable by the website over Docker networking, not a published port.
+      OPTIMISM_BOOKING_CALENDAR_HOST: "0.0.0.0"
     user: "${UID-1000}:${GID-1000}"
     ports:
       - 127.0.0.1:3001:3001
@@ -34,6 +37,8 @@ services:
       args:
         OPTIMISM_API_CLIENT_SIDE_URL: "http://localhost:3001/api"
     container_name: optimism_website
+    environment:
+      OPTIMISM_BOOKING_CALENDAR_API_URL: "http://optimism_api:3002/calendar/bookings"
     user: "${UID-1000}:${GID-1000}"
     ports:
       - 127.0.0.1:3000:3000

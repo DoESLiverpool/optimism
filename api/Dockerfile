@@ -43,7 +43,7 @@ COPY package*.json ./
 RUN npm install
 
 # Copy the API code into the container
-COPY app.js app.js
+COPY app.js booking-calendar-app.js ./
 COPY model model
 COPY model.js model.js
 COPY db.js db.js

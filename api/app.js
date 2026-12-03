@@ -1,3 +1,4 @@
+const { createServer } = require('http');
 const express = require('express');
 const cors = require('cors');
 const app = express();
@@ -34,6 +35,27 @@ app.use('/api/bookings', bookingRoutes);
 app.use('/api/calendar', calendarRoutes);
 app.use('/api/slots', slotRoutes);
 
-app.listen(port, () => console.log(`Optimism api listening on port ${port}.`));
+if (require.main === module) {
+  const publicServer = app.listen(port, () => {
+    console.log(`Optimism api listening on port ${publicServer.address().port}.`);
+  });
+
+  // Keep the private listener's startup errors separate from public booking.
+  const calendarHost = process.env.OPTIMISM_BOOKING_CALENDAR_HOST || '127.0.0.1';
+  const calendarPort = Number(process.env.OPTIMISM_BOOKING_CALENDAR_PORT || 3002);
+  const calendarServer = createServer(require('./booking-calendar-app'));
+  const reportCalendarError = (error) => {
+    console.error(`Could not start booking calendar API on ${calendarHost}:${calendarPort}: ${error.message}`);
+  };
+  calendarServer.on('error', reportCalendarError);
+
+  try {
+    calendarServer.listen(calendarPort, calendarHost, () => {
+      console.log(`Optimism booking calendar API listening on ${calendarHost}:${calendarServer.address().port}.`);
+    });
+  } catch (error) {
+    reportCalendarError(error);
+  }
+}
 
 module.exports = app;

@@ -5,7 +5,11 @@
 {% endblock %}
 
 {% block navbar %}
-<div class="collapse navbar-collapse">
+<button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#admin-navbar"
+    aria-controls="admin-navbar" aria-expanded="false" aria-label="Toggle administration menu">
+    <span class="navbar-toggler-icon"></span>
+</button>
+<div class="collapse navbar-collapse" id="admin-navbar">
     <ul class="navbar-nav mr-auto">
         <li class="nav-item navbar-text text-primary">
             ADMINISTRATION
