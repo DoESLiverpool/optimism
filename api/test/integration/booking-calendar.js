@@ -5,6 +5,7 @@ const request = require('supertest');
 const publicApi = require('../../app');
 const calendarApi = require('../../booking-calendar-app');
 const db = require('../../db');
+const { bookings } = require('../../model');
 
 const calendarPath = '/calendar/bookings';
 const range = { start: '2030-01-07T00:00:00Z', end: '2030-01-14T00:00:00Z' };
@@ -68,6 +69,23 @@ describe('Private booking calendar API', () => {
   it('returns no rows for an empty range', async () => {
     await request(calendarApi).get(calendarPath).query({ start: '2030-02-01', end: '2030-02-02' })
       .expect(200, []);
+  });
+
+  it('uses the end-time index for a recent week with no bookings', async () => {
+    const history = Array.from({ length: 5000 }, () => ({
+      ...booking('Historical booking', '2029-01-01', '2029-01-02'),
+      token: null
+    }));
+    await db.batchInsert('bookings', history, 100);
+    await db.raw('ANALYZE');
+
+    const query = bookings.getCalendarBookings('2031-01-01T00:00:00Z', '2031-01-08T00:00:00Z', {});
+    const { sql, bindings } = query.toSQL();
+    const explain = db.client.config.client === 'pg' ? 'EXPLAIN' : 'EXPLAIN QUERY PLAN';
+    const plan = await db.raw(`${explain} ${sql}`, bindings);
+
+    assert.match(JSON.stringify(plan), /bookings_calendar_ends_idx/);
+    assert.deepEqual(await query, []);
   });
 
   it('rejects missing, invalid or reversed dates and invalid resource IDs', async () => {
