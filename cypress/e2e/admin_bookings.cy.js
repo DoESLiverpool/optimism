@@ -20,6 +20,14 @@ const cancelledBooking = {
 
 const waitForParam = (name) => cy.wait('@events').then(({ request }) => new URL(request.url).searchParams.get(name));
 
+const signIn = () => {
+  cy.visit(calendarPath);
+  cy.get('input[name=user]').type(username, { log: false });
+  cy.get('input[name=password]').type(password, { log: false });
+  cy.contains('button', 'Sign in').click();
+  cy.location('pathname').should('eq', calendarPath);
+};
+
 describe('Admin booking calendar', () => {
   it('asks signed-out visitors to sign in', () => {
     cy.visit(calendarPath);
@@ -37,11 +45,7 @@ describe('Admin booking calendar', () => {
       request.reply(events);
     }).as('events');
 
-    cy.visit(calendarPath);
-    cy.get('input[name=user]').type(username, { log: false });
-    cy.get('input[name=password]').type(password, { log: false });
-    cy.contains('button', 'Sign in').click();
-    cy.location('pathname').should('eq', calendarPath);
+    signIn();
 
     waitForParam('start').should('include', firstDay);
     cy.get(dayHeadings).should('have.length', 1).and('have.attr', 'data-date', firstDay);
@@ -63,5 +67,31 @@ describe('Admin booking calendar', () => {
     cy.viewport(1280, 800);
     cy.get(dayHeadings).should('have.length', 7);
     cy.get(`${dayHeadings}[data-date="${nextDay}"]`).should('be.visible');
+  });
+
+  testWithAdmin('clears old events after a failed filter change and recovers on retry', () => {
+    cy.viewport(375, 667);
+    cy.clock(new Date(`${firstDay}T08:00:00`).getTime(), ['Date']);
+    cy.intercept('GET', '/admin/bookings/events?*', (request) => {
+      if (request.query.resource) {
+        request.reply({ statusCode: 502 });
+        return;
+      }
+      request.reply([activeBooking]);
+    }).as('events');
+
+    signIn();
+    cy.wait('@events');
+    cy.contains('#calendar .fc-event-title', activeBooking.title).should('be.visible');
+
+    cy.get('#booking-resource option').eq(1).invoke('val').then((value) => {
+      cy.get('#booking-resource').select(value);
+    });
+    cy.get('#booking-calendar-status').should('contain', 'Could not load bookings');
+    cy.get('#calendar .fc-event-title').should('not.exist');
+
+    cy.get('#booking-resource').select('All resources');
+    cy.contains('#calendar .fc-event-title', activeBooking.title).should('be.visible');
+    cy.get('#booking-calendar-status').should('be.empty');
   });
 });

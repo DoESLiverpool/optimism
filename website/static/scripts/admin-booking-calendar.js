@@ -30,9 +30,10 @@ const calendar = new FullCalendar.Calendar(document.getElementById('calendar'), 
       const events = await response.json();
       if (!events.length) message = 'No bookings in this date range.';
       return events;
-    } catch (error) {
+    } catch {
       message = 'Could not load bookings. Reload the page to try again.';
-      throw error;
+      // FullCalendar keeps the last results if this source rejects.
+      return [];
     } finally {
       // An older response must not replace the status for the current filters.
       if (request === latestRequest) statusElement.textContent = message;
