@@ -7,7 +7,9 @@ const cypress = require('cypress');
 const loopback = '127.0.0.1';
 const adminUsername = 'admin@example.test';
 const adminPassword = 'full-stack-test-only';
-const spec = 'cypress/full-stack/booking_lifecycle.cy.js';
+const spec = process.argv.includes('--admin-calendar')
+  ? 'cypress/e2e/admin_bookings.cy.js'
+  : 'cypress/full-stack/booking_lifecycle.cy.js';
 
 const start = (server) => new Promise((resolve, reject) => {
   server.once('error', reject);
@@ -63,7 +65,7 @@ const run = async () => {
       env: { BOOKING_TEST_URL: baseUrl, ADMIN_USERNAME: adminUsername, ADMIN_PASSWORD: adminPassword }
     });
     if (result.failures) throw new Error(result.message);
-    if (!result.totalPassed || result.totalFailed) process.exitCode = 1;
+    if (!result.totalPassed || result.totalFailed || result.totalPending || result.totalSkipped) process.exitCode = 1;
   } finally {
     try {
       await Promise.all([stop(api), stop(calendarApi), stop(website)]);
