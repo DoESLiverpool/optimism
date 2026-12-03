@@ -5,6 +5,7 @@ const { apiUrl, bookingCalendarApiUrl } = require('../../settings');
 
 const router = express.Router();
 const resourcesUrl = `${apiUrl}/resources`;
+const calendarTimeoutMs = 5000;
 
 router.get('/bookings', async function (req, res) {
   res.set('Cache-Control', 'no-store');
@@ -24,7 +25,9 @@ router.get('/bookings/events', async function (req, res) {
   const { start, end, resource, includeCancelled } = req.query;
   try {
     const { data: bookings } = await axios.get(bookingCalendarApiUrl, {
-      params: { start, end, resource, includeCancelled }
+      params: { start, end, resource, includeCancelled },
+      timeout: calendarTimeoutMs,
+      maxRedirects: 0
     });
     const events = bookings.map(({ id, guestName, resourceName, starts, ends, cancelled }) => {
       const resourceLabel = resourceName || 'Deleted resource';
